@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>GEN Z HISTORY</title>
+
+<style>
+  body, html {
+    margin: 0;
+    height: 100%;
+    background: url('achtergrond 4.png') no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Arial Narrow', Arial, sans-serif;
+    cursor: crosshair;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .hostorian {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    height: 30vh;
+    z-index: 20;
+    cursor: pointer;
+  }
+
+  #hostorian-popup {
+    position: fixed;
+    top: 40px;
+    right: 60px;
+    height: 80vh;
+    display: none;
+    z-index: 999;
+    border-radius: 20px;
+  }
+
+  .question {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    height: 30vh;
+    z-index: 19;
+    cursor: pointer;
+  }
+
+  #question-popup {
+    position: fixed;
+    top: 20px;
+    left: 10px;
+    height: 70vh;
+    display: none;
+    z-index: 998;
+    border-radius: 20px;
+  }
+
+  .section {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .artefact {
+    width: 60vw;
+    max-width: 600px;
+    max-height: 600px;
+    aspect-ratio: 1/1;
+    background: transparent;
+    display: flex;
+    justify-content : center;
+    align-items: center;
+    cursor: pointer;
+    animation: float 4s ease-in-out infinite;
+    transition: transform 0.4s;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0px); }
+  }
+
+  .rotate {
+    animation: spin 4s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+  }
+
+  /* ---- NEW OVERLAY SYSTEM ---- */
+
+  .overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 255, 0.7);
+    backdrop-filter: none;
+    display: none;
+    justify-content: center;
+    align-items: flex-start;
+    color: rgb(181, 181, 181);
+    text-align: justify;
+    font-family: 'Arial Narrow', Arial, sans-serif;
+    z-index: 1000;
+    padding: 0;
+    margin: 0;
+  }
+
+  .overlay.visible {
+    display: flex;
+    backdrop-filter: blur(10px);
+  }
+
+  #overlay-text {
+    width: 100%;
+    padding: 40px;
+    box-sizing: border-box;
+    font-size: 5vw;
+    line-height: 1.2;
+  }
+
+  .close-btn {
+    position: absolute;
+    bottom: 20px;
+    font-size: 2rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 1024px) and (orientation: portrait) {
+  .close-btn {
+    display: none !important;
+  }
+}
+
+  .tab-img:hover:not(.close-btn) {
+  transform: scale(1.05);
+}
+
+
+  /* ---- RESPONSIVE TEXT ---- */
+
+  @media (max-width: 1024px) {
+    #overlay-text {
+      font-size: 6vw;
+      padding: 30px;
+    }
+
+    .artefact {
+      width: 70vw;
+      max-width: 450px;
+      max-height: 450px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    #overlay-text {
+      font-size: 7vw;
+      padding: 20px;
+    }
+  }
+
+  .popup-tabs {
+  display: flex;
+  justify-content: center;       /* center horizontally */
+  gap: 10px;                     /* space between buttons */
+  position: absolute;
+  top: 10px;                     /* moved higher */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;                 /* above overlay content */
+}
+
+.tab-img {
+  height: 40px;
+  object-fit: cover;  /* keeps image proportions without stretching */
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.tab-img.active {
+  transform: scale(1.2);
+}
+
+.tab-img:hover {
+  transform: scale(1.05);
+}
+
+/* Add space between buttons and popup content */
+.popup-content {
+  margin-top: 30px;              /* bigger gap under buttons */
+  width: 100%;
+  height: calc(100% - 60px);
+  overflow-y: auto;
+}
+
+.tab-content {
+  width: 100%;
+  height: calc(100% - 60px);
+  overflow-y: auto;
+}
+
+.image-gallery {
+  display: flex;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  padding: 20px;
+  margin-top: 30px;
+}
+
+.image-gallery img {
+  width: 100%;
+  height: auto;               /* allows responsive scaling */
+  max-height: 77vh;           /* images never exceed 60% of screen height */
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  background-color: rgba(255, 255, 255, 0.483);
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+#start-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin-top: -30px;
+}
+
+</style>
+
+</head>
+
+<body>
+  <div id="start-screen">
+    <img src="start screen.png" alt="Start screen">
+  </div>
+  <div id="page-content">
+    <div class="hostorian" id="hostorian">
+      <img src="hostorian.png" style="height:100%; border-radius:20px;">
+    </div>
+    
+    <div class="question" id="question">
+      <img src="question.png" style="height:100%; border-radius:20px;">
+    </div>
+    
+    <img id="hostorian-popup" src="bubble.png">
+    <img id="question-popup" src="uitleg popup3.png">
+    
+    <div class="section">
+      <div class="artefact" id="a1">
+        <img src="labubu.png" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="artefact" id="a2">
+        <img src="dubai choc.png" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="artefact" id="a3">
+        <img src="stanley cup.png" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="artefact" id="a4">
+        <img src="6 7 pink.png" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+    
+    <!-- NEW ARTEFACT -->
+    <div class="section">
+      <div class="artefact" id="a5">
+        <img src="nike tech black.webp" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="artefact" id="a6">
+        <img src="toothgem.png" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+    
+    <div class="section">
+      <div class="artefact" id="a7">
+        <img src="matcha.png" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="artefact" id="a8">
+        <img src="vape.png" style="width:100%; height:100%; border-radius:20px;">
+      </div>
+    </div>
+    
+    <div class="overlay" id="overlay">
+    
+      <div class="popup-tabs">
+        <img id="textTab" class="tab-img active" src="button TEXT 1.png" alt="Text Tab">
+        <img id="imageTab" class="tab-img" src="button IMAGE 1.png" alt="Images Tab">
+      </div>
+    
+      <div class="popup-content">
+          <div id="textContent" class="tab-content">
+             <div id="overlay-text"></div>
+          </div>
+    
+          <div id="imageContent" class="tab-content" style="display:none;">
+             <div class="image-gallery"></div>
+          </div>
+      </div>
+    
+      <img id="close" class="tab-img close-btn" src="button BACK 1.png" alt="Close">
+    
+    </div>
+    
+    
+    <script>
+    
+     const artefacts = {
+      a1: "Labubu figures, collectible toy-like creatures with playful, grotesque features. In a world dominated by virtuality, these objects provided tangible symbols of comfort and individuality. Their popularity revealed Gen Z’s longing for the physical and sentimental amid the digital flood.",
+      a2: "Dubai chocolate became a viral Gen Z status treat: shiny, hyper-aesthetic sweets marketed through influencers, luxury malls, and travel flex culture. For Gen Z, it symbolized affordable glamour, global identity, and the urge to display curated indulgence online.",
+      a3: "The Stanley Cup became a Gen Z status symbol—part hydration tool, part aesthetic accessory. Its colors, practicality, and viral trends turned it into a collectible object reflecting identity, wellness culture, and digital belonging.",
+      a4: "SIXXXXX SEVEEEENNNNNNNNNNNNNNNNN",
+      a5: "The Nike Tech Fleece shaped Gen Z by merging comfort, minimalism, and status into a single object, but it was often looked down upon by older generations who assiciated it with lazyness because of its comfortability. This resulted in the 'nike tech to quarter zip movement'.",
+      a6: "Tooth gems became a Gen Z beauty statement, blending self-expression, nostalgia, and social media visibility. Small, temporary, and customizable, they reflect Gen Z’s love for playful aesthetics, individuality, and micro-trends that transform the body into a personal, shareable canvas.",
+      a7: "Matcha became a defining Gen Z trend, blending wellness culture with aesthetic appeal. Its vibrant green color, health associations, and café-friendly look made it a social media symbol. For Gen Z, matcha represents mindful living, personal style, and the desire to turn everyday habits into shareable rituals.",
+      a8: "Flashy, brightly colored vapes with LED lights became typical Gen Z objects, turning a harmful habit into an attractive accessory. Design masks risk, aestheticizing addiction and making something unhealthy feel playful, desirable, and socially acceptable."
+    };
+    
+    
+      const artefactImages = {
+      a1: ["labubu winkel.png", "labubu park.png", "labubu fokyou.png"],
+      a2: ["dubai choc1.png", "dubai choc2.png", "dubai choc3.png"],
+      a3: ["stanley 1.png", "stanley 2.png", "stanley 3.png"],
+      a4: ["671.png", "672.png", "673.png"],
+      a5: ["nike tech 1.png", "nike tech 2.png", "nike tech 1.2.png"],
+      a6: ["toothgem 1.png", "toothgem 2.png", "toothgem 3.png"],
+      a7: ["matcha 1.png", "matcha 2.png", "matcha 3.png"],
+      a8: ["vape 3.png", "vape 1.png", "vape 2.png"]
+    };
+      
+      const overlay = document.getElementById('overlay');
+      const overlayText = document.getElementById('overlay-text');
+      const closeBtn = document.getElementById('close');
+      const hostorian = document.getElementById("hostorian");
+      const hostorianPopup = document.getElementById("hostorian-popup");
+      const question = document.getElementById("question");
+      const questionPopup = document.getElementById("question-popup");
+      
+      let popupTimer = null;
+      
+      // Hostorian popup
+      hostorian.addEventListener("click", () => {
+        hostorianPopup.style.display = "block";
+        if (popupTimer) clearTimeout(popupTimer);
+        popupTimer = setTimeout(() => {
+          hostorianPopup.style.display = "none";
+        }, 8000);
+      });
+    
+       // question popup
+       question.addEventListener("click", () => {
+        questionPopup.style.display = "block";
+        if (popupTimer) clearTimeout(popupTimer);
+        popupTimer = setTimeout(() => {
+          questionPopup.style.display = "none";
+        }, 9000);
+      });
+    
+      function resetTabs() {
+      // Reset active states
+      textTab.classList.add('active');
+      imageTab.classList.remove('active');
+    
+      // Reset visibility
+      textContent.style.display = 'block';
+      imageContent.style.display = 'none';
+    
+      // Reset button images (important if image tab was flashed before)
+      textTab.src = 'button TEXT 1.png';
+      imageTab.src = 'button IMAGE 1.png';
+    }
+      
+      // Artefact interactions
+      Object.keys(artefacts).forEach(id => {
+        const el = document.getElementById(id);
+      
+        el.addEventListener("click", () => {
+          const isVisible = overlay.classList.contains("visible");
+      
+          // Reset rotation
+          document.querySelectorAll('.artefact').forEach(x => x.classList.remove('rotate'));
+      
+          if (isVisible) {
+            overlay.classList.remove("visible");
+            return;
+          }
+      
+          el.classList.add("rotate");
+          resetTabs();
+          overlayText.textContent = artefacts[id];
+    
+    // Load images for this artefact
+    gallery.innerHTML = artefactImages[id]
+      .map(img => `<img src="${img}">`)
+      .join("");
+          overlay.classList.add("visible");
+        });
+      });
+      
+      // Close overlay
+      closeBtn.addEventListener('click', () => {
+        overlay.classList.remove('visible');
+        document.querySelectorAll('.artefact').forEach(x => x.classList.remove('rotate'));
+      });
+      
+      // Tap outside to close
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('visible');
+          document.querySelectorAll('.artefact').forEach(x => x.classList.remove('rotate'));
+        }
+      });
+    
+    const textTab = document.getElementById('textTab');
+    const imageTab = document.getElementById('imageTab');
+    const textContent = document.getElementById('textContent');
+    const imageContent = document.getElementById('imageContent');
+    const gallery = document.querySelector('.image-gallery');
+    
+    // Text button click
+    textTab.addEventListener('click', () => {
+      textTab.classList.add('active');
+      imageTab.classList.remove('active');
+      textContent.style.display = 'block';
+      imageContent.style.display = 'none';
+    
+      // Quick flash effect
+      const originalSrc = textTab.src;
+      const flashSrc = 'button TEXT 2.png'; // your flash image for text tab
+      textTab.src = flashSrc;
+    
+      setTimeout(() => {
+        textTab.src = originalSrc;
+      }, 150); // 150ms flash
+    });
+    
+    // Images button click
+    imageTab.addEventListener('click', () => {
+      imageTab.classList.add('active');
+      textTab.classList.remove('active');
+      textContent.style.display = 'none';
+      imageContent.style.display = 'block';
+    
+      // Quick flash effect
+      const originalSrc = imageTab.src;
+      const flashSrc = 'button IMAGE 2.png'; // your flash image for images tab
+      imageTab.src = flashSrc;
+    
+      setTimeout(() => {
+        imageTab.src = originalSrc;
+      }, 150); // 150ms flash
+    });
+    
+    const startScreen = document.getElementById('start-screen');
+    let inactivityTimer;
+    
+    // Hide start screen on click / tap
+    startScreen.addEventListener('click', startExperience);
+    
+    function startExperience() {
+      startScreen.style.display = 'none';
+      resetInactivityTimer();
+    }
+    
+    // Reset inactivity timer on any interaction
+    function resetInactivityTimer() {
+      clearTimeout(inactivityTimer);
+    
+      inactivityTimer = setTimeout(() => {
+        location.reload(); // reload page → start screen returns
+      }, 30000); // half a minute
+    }
+    
+    // Count these as "interaction"
+    ['click', 'touchstart', 'scroll', 'mousemove', 'keydown'].forEach(event => {
+      document.addEventListener(event, () => {
+        if (startScreen.style.display === 'none') {
+          resetInactivityTimer();
+        }
+      }, { passive: true });
+    });
+    
+    
+      </script>
+  </div>
+
+</body>
+</html>
